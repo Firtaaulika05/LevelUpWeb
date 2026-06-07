@@ -1,0 +1,1254 @@
+{
+  "info": {
+    "name": "LevelUp API",
+    "description": "Koleksi endpoint REST API LevelUp.\n\n**CARA PAKAI:**\n1. Import file ini ke Postman.\n2. Jalankan request **Login (Admin)** terlebih dahulu.\n3. Token JWT akan otomatis tersimpan ke Collection Variable `{{token}}`.\n4. Semua request yang membutuhkan auth akan otomatis terisi Bearer Token.\n\nTidak perlu setup Environment terpisah.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string",
+      "description": "Base URL server Laravel. Ubah jika port berbeda."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Token JWT otomatis tersimpan setelah Login berhasil."
+    },
+    {
+      "key": "api_key",
+      "value": "levelup-secret-key",
+      "type": "string",
+      "description": "API Key untuk endpoint /api/secure-ping"
+    },
+    {
+      "key": "last_mission_id",
+      "value": "4",
+      "type": "string",
+      "description": "ID mission terakhir yang dibuat. Otomatis diisi saat Buat Misi berhasil."
+    },
+    {
+      "key": "last_submission_id",
+      "value": "1",
+      "type": "string",
+      "description": "ID submission terakhir. Dipakai untuk endpoint review."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register (Mahasiswa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('✅ Token tersimpan dari Register:', jsonData.data.token.substring(0,30)+'...');",
+                  "} else {",
+                  "    console.warn('⚠️ Token tidak ada di response Register.');",
+                  "}",
+                  "pm.test('Register berhasil (201)', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Response punya token', function () { pm.expect(jsonData.data.token).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mahasiswa Demo\",\n  \"email\": \"demo.mahasiswa@levelup.test\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\",\n  \"role\": \"mahasiswa\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            },
+            "description": "Register mahasiswa baru. Token JWT otomatis tersimpan ke `{{token}}`."
+          }
+        },
+        {
+          "name": "Register (Masyarakat/UMKM)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('✅ Token tersimpan dari Register Masyarakat');",
+                  "}",
+                  "pm.test('Register berhasil (201)', function () { pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"UMKM Demo\",\n  \"email\": \"demo.umkm@levelup.test\",\n  \"password\": \"password\",\n  \"password_confirmation\": \"password\",\n  \"role\": \"masyarakat\",\n  \"nib\": \"1234567890001\",\n  \"province\": \"DKI JAKARTA\",\n  \"city\": \"KOTA JAKARTA SELATAN\",\n  \"district\": \"KEBAYORAN BARU\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            },
+            "description": "Register akun masyarakat/UMKM. Field nib, province, city, district wajib diisi."
+          }
+        },
+        {
+          "name": "Login (Admin) ⭐ Mulai di sini",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('✅ Token Admin tersimpan ke Collection Variable: token');",
+                  "    console.log('Role:', jsonData.data.role);",
+                  "} else {",
+                  "    console.error('❌ Login gagal. Cek email/password.');",
+                  "}",
+                  "pm.test('Login berhasil (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Ada token di response', function () { pm.expect(jsonData.data.token).to.be.a('string').and.not.empty; });",
+                  "pm.test('Role adalah admin', function () { pm.expect(jsonData.data.role).to.equal('admin'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@levelup.test\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login sebagai admin. Token JWT otomatis tersimpan ke `{{token}}`. Jalankan request ini PERTAMA sebelum request lain."
+          }
+        },
+        {
+          "name": "Login (Mahasiswa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('✅ Token Mahasiswa tersimpan. Role:', jsonData.data.role);",
+                  "}",
+                  "pm.test('Login berhasil (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Role adalah mahasiswa', function () { pm.expect(jsonData.data.role).to.equal('mahasiswa'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mahasiswa@levelup.test\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login sebagai mahasiswa. Token tersimpan ke `{{token}}`."
+          }
+        },
+        {
+          "name": "Login (Masyarakat)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    console.log('✅ Token Masyarakat tersimpan. Role:', jsonData.data.role);",
+                  "}",
+                  "pm.test('Login berhasil (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Role adalah masyarakat', function () { pm.expect(jsonData.data.role).to.equal('masyarakat'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"masyarakat@levelup.test\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login sebagai masyarakat/UMKM. Token tersimpan ke `{{token}}`."
+          }
+        },
+        {
+          "name": "Me (Profil Aktif)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET /me berhasil (200)', function () { pm.response.to.have.status(200); });",
+                  "var jsonData = pm.response.json();",
+                  "pm.test('Ada field data.email', function () { pm.expect(jsonData.data.email).to.be.a('string'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me"]
+            },
+            "description": "Ambil data profil singkat user yang sedang login. Butuh Bearer Token dari `{{token}}`."
+          }
+        },
+        {
+          "name": "Profile (Detail Lengkap)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET /profile berhasil (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            },
+            "description": "Ambil profil lengkap user yang sedang login."
+          }
+        },
+        {
+          "name": "Update Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Update Profile berhasil (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nama Diperbarui\",\n  \"email\": \"update@levelup.test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/profile",
+              "host": ["{{base_url}}"],
+              "path": ["api", "profile"]
+            },
+            "description": "Update nama dan email profil user aktif."
+          }
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Logout berhasil (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('token', '');",
+                  "console.log('🔓 Token dihapus dari Collection Variables.');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            },
+            "description": "Logout dan hapus token JWT aktif. Token di `{{token}}` juga akan dikosongkan otomatis."
+          }
+        },
+        {
+          "name": "Revoke Semua Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/tokens/revoke",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tokens", "revoke"]
+            },
+            "description": "Cabut/invalidate semua token JWT milik user aktif."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔑 API Key",
+      "item": [
+        {
+          "name": "Secure Ping (Valid API Key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Secure Ping dengan valid key (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('success = true', function () { pm.expect(pm.response.json().success).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-API-KEY", "value": "{{api_key}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/secure-ping",
+              "host": ["{{base_url}}"],
+              "path": ["api", "secure-ping"]
+            },
+            "description": "Test endpoint dengan API Key. Nilai key diambil dari Collection Variable `{{api_key}}`."
+          }
+        },
+        {
+          "name": "Secure Ping (Tanpa Key = 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Tanpa API Key harus 401', function () { pm.response.to.have.status(401); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/secure-ping",
+              "host": ["{{base_url}}"],
+              "path": ["api", "secure-ping"]
+            },
+            "description": "Tanpa header X-API-KEY harus mengembalikan 401 Unauthorized."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔒 Basic Auth",
+      "item": [
+        {
+          "name": "Admin Stats (Basic Auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Basic Auth Admin Stats (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('success = true', function () { pm.expect(pm.response.json().success).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "admin@levelup.test", "type": "string" },
+                { "key": "password", "value": "password", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/stats/basic",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "stats", "basic"]
+            },
+            "description": "Endpoint statistik dengan HTTP Basic Authentication (email:password)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "👑 Admin",
+      "item": [
+        {
+          "name": "Statistik Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Admin Stats (200)', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('Ada field users', function () { pm.expect(d.users).to.be.a('number'); });",
+                  "pm.test('Ada field missions_total', function () { pm.expect(d.missions_total).to.be.a('number'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "stats"]
+            },
+            "description": "Statistik ringkasan: total user, misi aktif, dll. Butuh role: admin."
+          }
+        },
+        {
+          "name": "Daftar Semua User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Admin Users (200)', function () { pm.response.to.have.status(200); });",
+                  "var jsonData = pm.response.json();",
+                  "pm.test('Data adalah array', function () { pm.expect(jsonData.data).to.be.an('array'); });",
+                  "pm.test('Ada minimal 1 user', function () { pm.expect(jsonData.data.length).to.be.above(0); });",
+                  "console.log('Total user di halaman ini:', jsonData.data.length);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users?page=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users"],
+              "query": [{ "key": "page", "value": "1", "description": "Nomor halaman" }]
+            },
+            "description": "Menampilkan daftar seluruh user. Role: admin. Login sebagai admin terlebih dahulu."
+          }
+        },
+        {
+          "name": "Detail User by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Detail User (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Ada field data.id', function () { pm.expect(pm.response.json().data.id).to.be.a('number'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "2"]
+            },
+            "description": "Ambil detail user berdasarkan ID. Ganti '2' dengan ID user yang ada."
+          }
+        },
+        {
+          "name": "Update User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Update User (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nama Diperbarui\",\n  \"email\": \"diperbarui@levelup.test\",\n  \"role\": \"mahasiswa\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "2"]
+            },
+            "description": "Update data user (role, nama, email). Ganti '2' dengan ID target."
+          }
+        },
+        {
+          "name": "Hapus User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Hapus User (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/admin/users/99",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "users", "99"]
+            },
+            "description": "Hapus user berdasarkan ID. Admin tidak dapat menghapus akun diri sendiri. Ganti '99' dengan ID user yang ingin dihapus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 Missions",
+      "item": [
+        {
+          "name": "Daftar Misi (Published)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Missions (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/missions?status=published&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"],
+              "query": [
+                { "key": "status", "value": "published", "description": "Filter: published | draft | archived" },
+                { "key": "category_id", "value": "", "disabled": true },
+                { "key": "per_page", "value": "10" }
+              ]
+            },
+            "description": "Daftar misi dengan filter status. Butuh Bearer Token."
+          }
+        },
+        {
+          "name": "Detail Misi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Detail Misi (200 atau 403)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/missions/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "1"]
+            },
+            "description": "Detail misi berdasarkan ID. Ganti '1' dengan ID misi yang ada."
+          }
+        },
+        {
+          "name": "Buat Misi (Role: Masyarakat)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Buat Misi (201 atau 403)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 403]);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  var missionId = pm.response.json().data.id;",
+                  "  pm.collectionVariables.set('last_mission_id', missionId);",
+                  "  console.log('✅ Mission dibuat dengan ID:', missionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bantu Desain Logo UMKM Kami\",\n  \"description\": \"Kami membutuhkan desain logo sederhana yang mencerminkan identitas UMKM kami di bidang kuliner.\",\n  \"category_id\": 1,\n  \"difficulty\": \"mudah\",\n  \"umkm_name\": \"UMKM Demo Postman\",\n  \"ends_at\": \"2026-12-31 23:59:59\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions"]
+            },
+            "description": "Buat misi baru. Login sebagai **masyarakat** terlebih dahulu. ID misi baru otomatis tersimpan ke `{{last_mission_id}}`.\n\n**Field wajib:** title, description, category_id, difficulty, umkm_name.\n**difficulty:** mudah (50XP) | sedang (75XP) | sulit (100XP)"
+          }
+        },
+        {
+          "name": "Approve Misi (Role: Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Approve Misi (200 atau 403/404)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/approve",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "approve"]
+            },
+            "description": "Setujui misi agar statusnya menjadi published. Login sebagai **admin**. URL otomatis pakai `{{last_mission_id}}`. Ganti manual jika perlu."
+          }
+        },
+        {
+          "name": "Reject Misi (Role: Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Reject Misi (200 atau 403/404)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 404]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Deskripsi misi kurang jelas dan tidak memenuhi persyaratan minimal konten.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/reject",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "reject"]
+            },
+            "description": "Tolak misi. Login sebagai **admin**. `rejection_reason` wajib diisi."
+          }
+        },
+        {
+          "name": "Ambil Misi (Role: Mahasiswa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Take Misi (200 atau 403/404/422)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 403, 404, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/take",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "take"]
+            },
+            "description": "Ambil misi yang sudah published. Login sebagai **mahasiswa**. URL otomatis pakai `{{last_mission_id}}`."
+          }
+        },
+        {
+          "name": "Update Progress Misi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Progress Misi (200 atau 404/422)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"progress_percent\": 60,\n  \"progress_note\": \"Sudah selesai 60%, tinggal finishing dan review.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/progress",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "progress"]
+            },
+            "description": "Update persentase progress misi. Login sebagai **mahasiswa** yang sudah take misi.\n\n**progress_percent** harus salah satu dari: 0, 25, 50, 75, 100."
+          }
+        },
+        {
+          "name": "Submit Hasil Misi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Submit Misi (200 atau 404/422)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"project_url\": \"https://github.com/mahasiswa/hasil-misi\",\n  \"notes\": \"Desain logo sudah selesai dan siap untuk direview oleh UMKM.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "submit"]
+            },
+            "description": "Submit hasil misi. Login sebagai **mahasiswa**. Wajib isi minimal salah satu: `project_url` atau `notes`."
+          }
+        },
+        {
+          "name": "Review Misi (Role: Masyarakat/Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Review Misi (201 atau 403/422)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 403, 422]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mission_submission_id\": 1,\n  \"status\": \"approved\",\n  \"rating\": 5,\n  \"feedback\": \"Hasil kerja sangat memuaskan! Logo sesuai dengan identitas UMKM.\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/missions/{{last_mission_id}}/review",
+              "host": ["{{base_url}}"],
+              "path": ["api", "missions", "{{last_mission_id}}", "review"]
+            },
+            "description": "Review hasil misi mahasiswa. Login sebagai **masyarakat** (creator misi) atau admin. `mission_submission_id` disesuaikan dengan submission yang ada."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📂 Categories",
+      "item": [
+        {
+          "name": "Daftar Kategori",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Categories (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Ambil semua kategori misi."
+          }
+        },
+        {
+          "name": "Buat Kategori (Role: Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Buat Kategori (201 atau 403)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([201, 200, 403]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Desain Grafis\",\n  \"icon\": \"🎨\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories"]
+            },
+            "description": "Buat kategori baru. Login sebagai admin."
+          }
+        },
+        {
+          "name": "Update Kategori (Role: Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Desain Grafis & Multimedia\",\n  \"icon\": \"🖌️\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/categories/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", "1"]
+            },
+            "description": "Update kategori. Login sebagai admin. Ganti '1' dengan ID kategori."
+          }
+        },
+        {
+          "name": "Hapus Kategori (Role: Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/categories/99",
+              "host": ["{{base_url}}"],
+              "path": ["api", "categories", "99"]
+            },
+            "description": "Hapus kategori. Login sebagai admin. Ganti '99' dengan ID kategori yang ingin dihapus."
+          }
+        }
+      ]
+    },
+    {
+      "name": "⭐ Reviews & Badges",
+      "item": [
+        {
+          "name": "Daftar Review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Reviews (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/reviews",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reviews"]
+            },
+            "description": "Daftar review. Masyarakat hanya melihat review misi miliknya."
+          }
+        },
+        {
+          "name": "Daftar Badge (Semua)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Badges (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/badges",
+              "host": ["{{base_url}}"],
+              "path": ["api", "badges"]
+            },
+            "description": "Daftar semua badge yang tersedia di sistem."
+          }
+        },
+        {
+          "name": "Badge Milik Saya",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET My Badges (200)', function () { pm.response.to.have.status(200); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/my-badges",
+              "host": ["{{base_url}}"],
+              "path": ["api", "my-badges"]
+            },
+            "description": "Daftar badge yang dimiliki user yang sedang login."
+          }
+        }
+      ]
+    },
+    {
+      "name": "🗺️ Emsifa Region API",
+      "item": [
+        {
+          "name": "Daftar Provinsi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Provinces (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array provinsi', function () {",
+                  "  pm.expect(pm.response.json().data).to.be.an('array').and.not.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/regions/provinces",
+              "host": ["{{base_url}}"],
+              "path": ["api", "regions", "provinces"]
+            },
+            "description": "Public endpoint. Mengambil seluruh daftar provinsi dari API Emsifa."
+          }
+        },
+        {
+          "name": "Daftar Kota/Kabupaten by Provinsi ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Cities (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array kota', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/regions/cities/16",
+              "host": ["{{base_url}}"],
+              "path": ["api", "regions", "cities", "16"]
+            },
+            "description": "Daftar kota/kabupaten berdasarkan ID provinsi. Ganti '16' dengan ID provinsi. Contoh: 11=Aceh, 31=DKI Jakarta, 16=Sumatera Selatan."
+          }
+        },
+        {
+          "name": "Daftar Kecamatan by Kota ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('GET Districts (200)', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Data adalah array kecamatan', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/regions/districts/1671",
+              "host": ["{{base_url}}"],
+              "path": ["api", "regions", "districts", "1671"]
+            },
+            "description": "Daftar kecamatan berdasarkan ID kota/kabupaten. Ganti '1671' dengan ID kota."
+          }
+        }
+      ]
+    },
+    {
+      "name": "▶️ YouTube API",
+      "item": [
+        {
+          "name": "Search Video",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('YouTube Search (200 atau 502)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 502]);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  pm.test('Data adalah array video', function () { pm.expect(pm.response.json().data).to.be.an('array'); });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/youtube/search?q=cara membuat logo umkm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "youtube", "search"],
+              "query": [{ "key": "q", "value": "cara membuat logo umkm", "description": "Kata kunci pencarian video" }]
+            },
+            "description": "Cari video YouTube. Memerlukan YOUTUBE_API_KEY di .env. Response 502 jika API Key tidak ada."
+          }
+        },
+        {
+          "name": "Detail Video by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('YouTube Video Detail (200, 404, atau 502)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 404, 502]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/youtube/video/Gh2IJGcG7_c",
+              "host": ["{{base_url}}"],
+              "path": ["api", "youtube", "video", "Gh2IJGcG7_c"]
+            },
+            "description": "Detail video YouTube berdasarkan Video ID. Ganti 'Gh2IJGcG7_c' dengan Video ID yang valid."
+          }
+        },
+        {
+          "name": "Rekomendasi Video UMKM",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('YouTube Recommendations (200 atau 502)', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 502]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/youtube/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "youtube", "recommendations"]
+            },
+            "description": "Rekomendasi video edukasi UMKM dari berbagai keyword. Memerlukan YOUTUBE_API_KEY."
+          }
+        }
+      ]
+    }
+  ]
+}

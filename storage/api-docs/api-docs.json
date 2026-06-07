@@ -1,0 +1,2104 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "LevelUp API",
+        "description": "Dokumentasi OpenAPI untuk endpoint REST API LevelUp.",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/",
+            "description": "Current application host"
+        }
+    ],
+    "paths": {
+        "/api/admin/stats": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Statistik admin",
+                "description": "Mengambil ringkasan statistik data aplikasi menggunakan token JWT dan role admin.",
+                "operationId": "bb126a135b7d8ece3e86bc758930c615",
+                "responses": {
+                    "200": {
+                        "description": "Statistik admin."
+                    },
+                    "401": {
+                        "description": "Unauthorized."
+                    },
+                    "403": {
+                        "description": "Forbidden."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Daftar user",
+                "description": "Mengambil daftar user terdaftar dengan pagination (10 per halaman).",
+                "operationId": "8734f0eb21eaec99b614d902ba09f030",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Nomor halaman.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar user berhasil diambil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar user."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Admin LevelUp"
+                                                    },
+                                                    "email": {
+                                                        "type": "string",
+                                                        "example": "admin@levelup.test"
+                                                    },
+                                                    "role": {
+                                                        "type": "string",
+                                                        "example": "admin",
+                                                        "enum": [
+                                                            "admin",
+                                                            "mahasiswa",
+                                                            "masyarakat"
+                                                        ]
+                                                    },
+                                                    "xp": {
+                                                        "type": "integer",
+                                                        "example": 0
+                                                    },
+                                                    "nib": {
+                                                        "type": "string",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "province": {
+                                                        "type": "string",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "city": {
+                                                        "type": "string",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "district": {
+                                                        "type": "string",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "status_verification": {
+                                                        "type": "string",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-05-17T12:24:49.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan admin."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/users/{user}": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Detail user",
+                "description": "Mengambil detail data user tertentu.",
+                "operationId": "2b69385cadd755bf1ef4f9d72918cf75",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Detail user."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Nama User"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "user@example.test"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "mahasiswa"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    },
+                    "403": {
+                        "description": "Forbidden."
+                    },
+                    "404": {
+                        "description": "User tidak ditemukan."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Perbarui user",
+                "description": "Memperbarui data user oleh admin.",
+                "operationId": "23ea218347ad809659b916d9301fdca4",
+                "requestBody": {
+                    "description": "Data user yang diperbarui.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Nama User"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.test"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "mahasiswa",
+                                        "enum": [
+                                            "mahasiswa",
+                                            "masyarakat",
+                                            "admin"
+                                        ]
+                                    },
+                                    "status_verification": {
+                                        "type": "string",
+                                        "example": "verified",
+                                        "enum": [
+                                            "pending",
+                                            "verified",
+                                            "rejected"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User berhasil diperbarui."
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    },
+                    "403": {
+                        "description": "Forbidden."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Hapus user",
+                "description": "Menghapus user tertentu oleh admin.",
+                "operationId": "e0ec6d80c36f2ba49e9afc72909fda73",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID user.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 12
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User berhasil dihapus."
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    },
+                    "403": {
+                        "description": "Forbidden."
+                    },
+                    "422": {
+                        "description": "Admin tidak dapat menghapus akun sendiri."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register akun baru",
+                "description": "Mendaftarkan akun mahasiswa atau masyarakat dan langsung mengembalikan token JWT.",
+                "operationId": "8e4e3cb7b46126f4696379d3c7eeb4ad",
+                "requestBody": {
+                    "description": "Data register user baru.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "API Student"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "api-student@example.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "role": {
+                                        "type": "string",
+                                        "example": "mahasiswa",
+                                        "enum": [
+                                            "mahasiswa",
+                                            "masyarakat"
+                                        ]
+                                    },
+                                    "nib": {
+                                        "type": "string",
+                                        "example": "1234567890123"
+                                    },
+                                    "province": {
+                                        "type": "string",
+                                        "example": "DKI Jakarta"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Jakarta Selatan"
+                                    },
+                                    "district": {
+                                        "type": "string",
+                                        "example": "Kebayoran Baru"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Register berhasil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Register berhasil."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "eyJ0eXAiOi..."
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "mahasiswa"
+                                                },
+                                                "user": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "API Student"
+                                                        },
+                                                        "email": {
+                                                            "type": "string",
+                                                            "example": "api-student@example.test"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login akun",
+                "description": "Autentikasi user dan mengembalikan token JWT untuk request berikutnya.",
+                "operationId": "222b2625838e3c57e017987f73598fda",
+                "requestBody": {
+                    "description": "Credential login.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "api-student@example.test"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password"
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "example": "postman"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login berhasil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login berhasil."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "token": {
+                                                    "type": "string",
+                                                    "example": "eyJ0eXAiOi..."
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "mahasiswa"
+                                                },
+                                                "user": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "API Student"
+                                                        },
+                                                        "email": {
+                                                            "type": "string",
+                                                            "example": "api-student@example.test"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Email atau password salah."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout token aktif",
+                "description": "Menghapus token JWT yang sedang dipakai request saat ini.",
+                "operationId": "ad65cbbd4e9f201619eae184a5961a98",
+                "responses": {
+                    "200": {
+                        "description": "Logout token berhasil."
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Data user aktif",
+                "description": "Mengembalikan profil singkat user yang sedang terautentikasi dengan token JWT.",
+                "operationId": "8367feff40ba10e43187792cad3132c1",
+                "responses": {
+                    "200": {
+                        "description": "Data user aktif.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data user aktif."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "API Student"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "api-student@example.test"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "mahasiswa"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/tokens/revoke": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Cabut semua token user",
+                "description": "Menghapus seluruh token JWT milik user aktif.",
+                "operationId": "57e962810bf710b44cc748ad376fa872",
+                "responses": {
+                    "200": {
+                        "description": "Semua token user berhasil dicabut."
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/badges": {
+            "get": {
+                "tags": [
+                    "Badges"
+                ],
+                "summary": "Daftar badge",
+                "operationId": "fabc4ce47a2d6dbb9bd8976d0b9a7cd8",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/my-badges": {
+            "get": {
+                "tags": [
+                    "Badges"
+                ],
+                "summary": "Badge saya",
+                "operationId": "eb1d6b509c1f0c83b9f54e9fc5669b2c",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/categories": {
+            "get": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Daftar kategori",
+                "operationId": "ac9c4d978ea4e5b72915ca9728e5b8b1",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar kategori."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "Desain Grafis"
+                                                    },
+                                                    "slug": {
+                                                        "type": "string",
+                                                        "example": "desain-grafis"
+                                                    },
+                                                    "icon": {
+                                                        "type": "string",
+                                                        "example": "DE"
+                                                    },
+                                                    "missions_count": {
+                                                        "type": "integer",
+                                                        "example": 5
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Buat kategori",
+                "operationId": "cca49a87d9b0ebb9a98ad7c154b71737",
+                "responses": {
+                    "201": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/categories/{id}": {
+            "put": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Update kategori",
+                "operationId": "7dcf71887e585de7f881e9eb98d86126",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Categories"
+                ],
+                "summary": "Hapus kategori",
+                "operationId": "9b61b65823f4a21f182506b34ddf805c",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/docs": {
+            "get": {
+                "tags": [
+                    "Documentation"
+                ],
+                "summary": "Daftar endpoint API LevelUp",
+                "operationId": "2de2c4d8b6dddb7bea58bd7e9f3d5c33",
+                "responses": {
+                    "200": {
+                        "description": "Dokumentasi endpoint API LevelUp."
+                    }
+                }
+            }
+        },
+        "/api/missions": {
+            "get": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Daftar mission",
+                "operationId": "59bb79fe27bbf0414b341550a7dccc5e",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by status (e.g. published, draft, archived)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "published"
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Filter by category ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Items per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar mission."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "title": {
+                                                        "type": "string",
+                                                        "example": "Bantu Buat Logo UMKM"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Buat mission baru",
+                "description": "Membuat misi baru. Hanya bisa dilakukan oleh role **masyarakat**. Status misi akan otomatis menjadi `draft` dan menunggu persetujuan admin.",
+                "operationId": "4ef1fe046f7994818c249ac684f85a31",
+                "requestBody": {
+                    "description": "Data misi yang akan dibuat.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "title",
+                                    "description",
+                                    "category_id",
+                                    "difficulty",
+                                    "umkm_name"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Bantu Desain Logo UMKM Kami"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Kami membutuhkan desain logo sederhana yang mencerminkan identitas UMKM kuliner kami."
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "difficulty": {
+                                        "type": "string",
+                                        "example": "mudah",
+                                        "enum": [
+                                            "mudah",
+                                            "sedang",
+                                            "sulit"
+                                        ]
+                                    },
+                                    "umkm_name": {
+                                        "type": "string",
+                                        "example": "Toko Kuliner Bu Sari"
+                                    },
+                                    "ends_at": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-12-31 23:59:59"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Mission berhasil dibuat.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Mission berhasil dibuat dan menunggu validasi admin."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 6
+                                                },
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "Bantu Desain Logo UMKM Kami"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "draft"
+                                                },
+                                                "difficulty": {
+                                                    "type": "string",
+                                                    "example": "mudah"
+                                                },
+                                                "points": {
+                                                    "type": "integer",
+                                                    "example": 50
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan masyarakat."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}": {
+            "get": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Detail mission",
+                "operationId": "2917e09a0f1e23f4b753b693eb6cc507",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Update mission",
+                "description": "Memperbarui data misi. Admin bisa update semua misi. Masyarakat hanya bisa update misi miliknya yang berstatus draft atau archived.",
+                "operationId": "204fec57b34d0028b32eed59c37e5eea",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "title",
+                                    "description",
+                                    "category_id",
+                                    "difficulty",
+                                    "umkm_name"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Bantu Desain Logo UMKM Kami (Diperbarui)"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Deskripsi misi yang diperbarui."
+                                    },
+                                    "category_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "difficulty": {
+                                        "type": "string",
+                                        "example": "sedang",
+                                        "enum": [
+                                            "mudah",
+                                            "sedang",
+                                            "sulit"
+                                        ]
+                                    },
+                                    "umkm_name": {
+                                        "type": "string",
+                                        "example": "Toko Kuliner Bu Sari"
+                                    },
+                                    "ends_at": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-12-31 23:59:59"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mission berhasil diperbarui."
+                    },
+                    "403": {
+                        "description": "Forbidden."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Hapus mission",
+                "operationId": "83fe5808e482bcc67063489f17544803",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mission berhasil dihapus."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan admin."
+                    },
+                    "404": {
+                        "description": "Mission tidak ditemukan."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}/approve": {
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Setujui mission",
+                "description": "Approve misi dari status draft menjadi published. Hanya admin.",
+                "operationId": "a9d36b8dd6898c4979bb890943fb762c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission yang berstatus draft.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mission berhasil disetujui."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan admin."
+                    },
+                    "404": {
+                        "description": "Mission tidak ditemukan atau bukan draft."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}/reject": {
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Tolak mission",
+                "description": "Tolak misi dari status draft menjadi archived. Hanya admin. Wajib menyertakan alasan penolakan.",
+                "operationId": "df71717ee4a000a13dd8bf6ff6d2bc95",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission yang berstatus draft.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 3
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "rejection_reason"
+                                ],
+                                "properties": {
+                                    "rejection_reason": {
+                                        "type": "string",
+                                        "example": "Deskripsi misi kurang jelas dan tidak memenuhi persyaratan minimal konten."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Mission berhasil ditolak."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan admin."
+                    },
+                    "422": {
+                        "description": "Validation error (rejection_reason wajib)."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}/take": {
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Ambil mission",
+                "description": "Mahasiswa mengambil misi yang berstatus published untuk dikerjakan.",
+                "operationId": "9530bfafdf5207f811f70eb7f8b052c3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission yang berstatus published.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Mission berhasil diambil."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan mahasiswa."
+                    },
+                    "422": {
+                        "description": "Mission sudah diambil mahasiswa lain."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}/progress": {
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Update progress mission",
+                "description": "Mahasiswa memperbarui persentase progress pengerjaan misi. Nilai progress harus salah satu dari: 0, 25, 50, 75, atau 100.",
+                "operationId": "d40319618798741d84ea1ca4926f0a6a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "progress_percent"
+                                ],
+                                "properties": {
+                                    "progress_percent": {
+                                        "type": "integer",
+                                        "example": 75,
+                                        "enum": [
+                                            0,
+                                            25,
+                                            50,
+                                            75,
+                                            100
+                                        ]
+                                    },
+                                    "progress_note": {
+                                        "type": "string",
+                                        "example": "Sudah selesai 75%, tinggal finishing dan review."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Progress mission berhasil diperbarui."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan mahasiswa."
+                    },
+                    "422": {
+                        "description": "Progress tidak dapat diubah setelah submit hasil."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{id}/submit": {
+            "post": {
+                "tags": [
+                    "Missions"
+                ],
+                "summary": "Submit hasil mission",
+                "description": "Mahasiswa mengirimkan hasil pengerjaan misi. Wajib mengisi minimal satu dari: `project_url` atau `notes`.",
+                "operationId": "909b6f247c75088b56340d2690f2ee09",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID mission.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "project_url": {
+                                        "type": "string",
+                                        "format": "url",
+                                        "example": "https://github.com/mahasiswa/hasil-misi"
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "example": "Desain logo sudah selesai dan siap untuk direview oleh UMKM."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Hasil mission berhasil dikirim."
+                    },
+                    "403": {
+                        "description": "Forbidden. Role bukan mahasiswa."
+                    },
+                    "422": {
+                        "description": "Isi minimal satu: project_url atau notes."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/profile": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Lihat profil user aktif",
+                "description": "Mengambil data profil user yang sedang login menggunakan token JWT.",
+                "operationId": "f1784685f8270527da017b3616288443",
+                "responses": {
+                    "200": {
+                        "description": "Profil user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil user."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Nama User"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "user@example.test"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "example": "mahasiswa"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Perbarui profil user aktif",
+                "description": "Memperbarui nama dan email profil user yang sedang login.",
+                "operationId": "875e8801180287e4193f1aced9023960",
+                "requestBody": {
+                    "description": "Data profil yang diperbarui.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Nama Baru"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "nama-baru@example.test"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil berhasil diperbarui.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profil berhasil diperbarui."
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "name": {
+                                                    "type": "string",
+                                                    "example": "Nama Baru"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "example": "nama-baru@example.test"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Token tidak valid atau belum login."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/regions/provinces": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "Daftar seluruh provinsi Indonesia",
+                "description": "Mengambil data provinsi dari API Emsifa. Jika API tidak tersedia, data fallback statis akan dikembalikan.",
+                "operationId": "dcbac26715a81975b9eec785aac5f964",
+                "responses": {
+                    "200": {
+                        "description": "Daftar provinsi berhasil diambil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar provinsi."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "31"
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "DKI JAKARTA"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/regions/cities/{provinceId}": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "Daftar kota/kabupaten berdasarkan provinsi",
+                "description": "Mengambil data kota/kabupaten dari API Emsifa berdasarkan ID provinsi.",
+                "operationId": "8f5563982d03982c11196bfa8da8f637",
+                "parameters": [
+                    {
+                        "name": "provinceId",
+                        "in": "path",
+                        "description": "ID provinsi (misal: 31 = DKI Jakarta, 32 = Jawa Barat, 35 = Jawa Timur).",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "31"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar kota/kabupaten berhasil diambil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar kota/kabupaten."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "3171"
+                                                    },
+                                                    "province_id": {
+                                                        "type": "string",
+                                                        "example": "31"
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "KOTA JAKARTA PUSAT"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/regions/districts/{cityId}": {
+            "get": {
+                "tags": [
+                    "Regions"
+                ],
+                "summary": "Daftar kecamatan berdasarkan kota/kabupaten",
+                "description": "Mengambil data kecamatan dari API Emsifa berdasarkan ID kota/kabupaten.",
+                "operationId": "36406fa1b4705215df3c175852032cda",
+                "parameters": [
+                    {
+                        "name": "cityId",
+                        "in": "path",
+                        "description": "ID kota/kabupaten (misal: 3171 = Jakarta Pusat).",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "3171"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar kecamatan berhasil diambil.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar kecamatan."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string",
+                                                        "example": "3171010"
+                                                    },
+                                                    "regency_id": {
+                                                        "type": "string",
+                                                        "example": "3171"
+                                                    },
+                                                    "name": {
+                                                        "type": "string",
+                                                        "example": "GAMBIR"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/reviews": {
+            "get": {
+                "tags": [
+                    "Reviews"
+                ],
+                "summary": "Daftar review",
+                "operationId": "9cfedb9e60a10482ea2d0017aa8b381d",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Reviews"
+                ],
+                "summary": "Buat review",
+                "description": "Masyarakat atau Admin memberi review pada hasil submission mahasiswa. Jika status `approved`, XP mahasiswa otomatis bertambah.",
+                "operationId": "f9bf17f06508aa2dd6aecbb9771092da",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mission_submission_id",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "mission_submission_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "approved",
+                                        "enum": [
+                                            "approved",
+                                            "rejected"
+                                        ]
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "example": 5,
+                                        "maximum": 5,
+                                        "minimum": 1
+                                    },
+                                    "feedback": {
+                                        "type": "string",
+                                        "example": "Hasil kerja sangat memuaskan! Logo sesuai dengan identitas UMKM."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Review berhasil disimpan."
+                    },
+                    "403": {
+                        "description": "Forbidden. Hanya masyarakat/admin."
+                    },
+                    "422": {
+                        "description": "Submission sudah pernah direview."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/missions/{mission}/review": {
+            "post": {
+                "tags": [
+                    "Reviews"
+                ],
+                "summary": "Review mission",
+                "description": "Cara alternatif untuk review — langsung lewat ID misi. Sistem akan memvalidasi submission milik misi tersebut.",
+                "operationId": "96f31d5a95c52d7daa21f0e59d5a8525",
+                "parameters": [
+                    {
+                        "name": "mission",
+                        "in": "path",
+                        "description": "ID mission.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "mission_submission_id",
+                                    "status"
+                                ],
+                                "properties": {
+                                    "mission_submission_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "approved",
+                                        "enum": [
+                                            "approved",
+                                            "rejected"
+                                        ]
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "example": 5,
+                                        "maximum": 5,
+                                        "minimum": 1
+                                    },
+                                    "feedback": {
+                                        "type": "string",
+                                        "example": "Hasil kerja sangat memuaskan!"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Review berhasil disimpan."
+                    },
+                    "403": {
+                        "description": "Forbidden. Hanya masyarakat (creator misi) atau admin."
+                    },
+                    "422": {
+                        "description": "Submission bukan milik misi ini."
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/youtube/search": {
+            "get": {
+                "tags": [
+                    "YouTube"
+                ],
+                "summary": "Search Video YouTube",
+                "operationId": "570aeec41a231c12318f10e46e697f59",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Keyword pencarian video.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "UMKM"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar video YouTube.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Daftar video YouTube."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "videoId": {
+                                                        "type": "string",
+                                                        "example": "Gh2IJGcG7_c"
+                                                    },
+                                                    "title": {
+                                                        "type": "string",
+                                                        "example": "Judul video"
+                                                    },
+                                                    "description": {
+                                                        "type": "string",
+                                                        "example": "Deskripsi video"
+                                                    },
+                                                    "thumbnail": {
+                                                        "type": "string",
+                                                        "example": "https://i.ytimg.com/vi/Gh2IJGcG7_c/hqdefault.jpg"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    },
+                    "502": {
+                        "description": "Request ke YouTube API gagal."
+                    }
+                }
+            }
+        },
+        "/api/youtube/video/{videoId}": {
+            "get": {
+                "tags": [
+                    "YouTube"
+                ],
+                "summary": "Detail Video YouTube",
+                "operationId": "057f35bf08db379b14ca11bf728b0932",
+                "parameters": [
+                    {
+                        "name": "videoId",
+                        "in": "path",
+                        "description": "ID video YouTube.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "Gh2IJGcG7_c"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail video YouTube."
+                    },
+                    "404": {
+                        "description": "Video tidak ditemukan."
+                    },
+                    "422": {
+                        "description": "Validation error."
+                    },
+                    "502": {
+                        "description": "Request ke YouTube API gagal."
+                    }
+                }
+            }
+        },
+        "/api/youtube/recommendations": {
+            "get": {
+                "tags": [
+                    "YouTube"
+                ],
+                "summary": "Rekomendasi Video Edukasi UMKM",
+                "operationId": "38d2bad1662e09ff1b8ec4ab1ae32814",
+                "responses": {
+                    "200": {
+                        "description": "Rekomendasi video edukasi UMKM."
+                    },
+                    "502": {
+                        "description": "Request ke YouTube API gagal."
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            },
+            "apiKeyAuth": {
+                "type": "apiKey",
+                "name": "X-API-KEY",
+                "in": "header"
+            },
+            "basicAuth": {
+                "type": "http",
+                "scheme": "basic"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Endpoint login, register, logout, profile, dan akses token JWT."
+        },
+        {
+            "name": "YouTube",
+            "description": "Endpoint YouTube Data API v3."
+        },
+        {
+            "name": "Documentation",
+            "description": "Endpoint dokumentasi API LevelUp."
+        },
+        {
+            "name": "Badges",
+            "description": "Badges"
+        },
+        {
+            "name": "Categories",
+            "description": "Categories"
+        },
+        {
+            "name": "Missions",
+            "description": "Missions"
+        },
+        {
+            "name": "Regions",
+            "description": "Regions"
+        },
+        {
+            "name": "Reviews",
+            "description": "Reviews"
+        }
+    ]
+}
